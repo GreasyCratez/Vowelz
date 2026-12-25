@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "vowelz",
+  "kind": "instrument",
+  "style": "macro-hybrid",
+  "family": "Synth",
+  "tags": [
+    "vocal",
+    "voice",
+    "choir",
+    "formant",
+    "granular",
+    "fm",
+    "physical-modeling",
+    "pads"
+  ],
+  "clap": [
+    "instrument",
+    "synthesizer",
+    "stereo"
+  ],
+  "vst3": "Instrument|Synth"
+}
