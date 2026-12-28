@@ -10,6 +10,7 @@
 // Control values are worked out once a tick (32 samples); formant coefficients move linearly inside it. Nothing allocates after
 // the constructor.
 #pragma once
+#include "gc_memory.h"
 #include "vw_dsp.h"
 
 namespace vw {
@@ -100,7 +101,7 @@ struct Note {
     uint32_t stamp = 0;
     Singer singers[kSingers];
     // the memory
-    float* ring = nullptr;
+    gc::Twin<float> ring;                   // two copies: a preset pick swaps them, it wipes nothing
     int marks[kMarks] = {0};
     int write = 0, filled = 0, nmarks = 0, frozenAt = -1;
     Tract memTract; Src mem; Rng memRng; float memNorm = 0, memNormT = 0, memVib = 0;
@@ -133,18 +134,17 @@ public:
     const Pulses* pulses = nullptr;
     const Waves* waves = nullptr;
 
-    Choir() : ringMem(size_t(kRing) * kNotes, 0.0f) {
-        for (int i = 0; i < kNotes; i++) notes[i].ring = ringMem.data() + size_t(kRing) * i;
+    Choir() {
+        for (auto& n : notes) n.ring.assign(size_t(kRing), 0.0f);
     }
     void reset(float sr) {
         ctl.sr = sr;
         for (auto& n : notes) kill(n);
         pedalDown = 0; stamp = 0; sounding = singing = 0; levelNow = 0; wheelSmooth = 0; fresh = true;
-        std::fill(ringMem.begin(), ringMem.end(), 0.0f);
+        for (auto& n : notes) n.ring.clear();
     }
     void kill(Note& n) {
-        float* r = n.ring;
-        n.key = -1; n.active = n.held = n.pedal = false; n.nsing = 0; n.write = n.filled = n.nmarks = 0; n.frozenAt = -1; n.ring = r;
+        n.key = -1; n.active = n.held = n.pedal = false; n.nsing = 0; n.write = n.filled = n.nmarks = 0; n.frozenAt = -1;
         for (auto& s : n.singers) s = Singer{};
         n.memTract.clear(); n.mem = Src{}; n.memNorm = 0;
     }
@@ -188,6 +188,7 @@ public:
 
     // n <= TICK samples added into l / r (cleared here)
     void render(float* l, float* r, int n) {
+        for (auto& x : notes) x.ring.tend(n);
         std::memset(l, 0, sizeof(float) * size_t(n));
         std::memset(r, 0, sizeof(float) * size_t(n));
         const float dt = float(n) / ctl.sr;
@@ -226,7 +227,6 @@ public:
     }
 
 private:
-    std::vector<float> ringMem;
     uint32_t pedalDown = 0, stamp = 0;
     int mono[16] = {0}, monoCount = 0;
     float wheelSmooth = 0, morphNow = 0.2f, lvA = 1, lvB = 1;
@@ -574,7 +574,7 @@ private:
             const float w = n.memRng.bi(); c.lp += 0.2f * (w - c.lp);
             float x = th.at(c.ph[0]) * c.amp + (w - c.lp) * br * br * 0.8f;
             if (ctl.nasal > 0.001f) x = n.memTract.np.run(n.memTract.nz.run(x));
-            n.ring[n.write & kRingMask] = n.memTract.run(x) * n.memNorm;
+            n.ring[size_t(n.write & kRingMask)] = n.memTract.run(x) * n.memNorm;
             n.write++;
         }
         n.filled = std::min(kRing - 64, n.filled + frames);
@@ -628,7 +628,7 @@ private:
             for (int i = 0; i < frames; i++) {
                 if (g.age >= g.len) { g.on = false; break; }
                 const int k = int(g.pos); const float f = g.pos - float(k);
-                const float v = n.ring[k & kRingMask] + (n.ring[(k + 1) & kRingMask] - n.ring[k & kRingMask]) * f;
+                const float v = n.ring[size_t(k & kRingMask)] + (n.ring[size_t((k + 1) & kRingMask)] - n.ring[size_t(k & kRingMask)]) * f;
                 const float t = float(g.age) * step, h = 4.0f * t * (1.0f - t);          // close to a raised cosine, and cheap
                 const float o = v * h * h * (lv0 + dlv * float(i + 1));
                 dl[i] += o * g.gl; dr[i] += o * g.gr;

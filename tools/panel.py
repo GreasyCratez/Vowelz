@@ -5,7 +5,7 @@ column of each parameter, and src/vw_params.h for the engine. tools/make_skin.py
 """
 import json, pathlib
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 UID = "Vwlz"
 DESCRIPTION = ("A synth made of voices. Every sound is a modelled human voice: a throat pulse with its own jitter, breath and late vibrato "
                "into a modelled mouth, from a child to a giant. Two voices morph into each other (sung, choir, whisper, hum, throat singing, fry, "

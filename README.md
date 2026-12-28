@@ -1,8 +1,8 @@
-# GreasyCratez Vowelz 0.1.0
+# GreasyCratez Vowelz 0.1.1
 
 ![Vowelz](docs/screenshots/vowelz.png)
 
-Standalone instrument • own skin • version 0.1.0
+Standalone instrument • own skin • version 0.1.1
 
 **Tested on an MPC Key 61.**
 
@@ -49,6 +49,7 @@ All GreasyCratez plugins: [greasy.wtf/cratez](https://greasy.wtf/cratez).
 
 ## Changes
 
+- 0.1.1: switching presets quickly is much lighter on the MPC. A pick no longer clears the long sound memories in one go, and only the knobs that changed are sent to the screen, once you stop on a preset. The sound, the parameters and the presets are the same.
 - 0.1.0: first public release.
 
 ## Licence

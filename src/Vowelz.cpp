@@ -43,7 +43,7 @@ class Vowelz : public mpc::Plugin {
         i.vendor = "GreasyCratez";
         i.isInstrument = true;
         i.uniqueId = MPC_FOURCC('V', 'w', 'l', 'z');     // == "uid" in plugin.json
-        i.version = 1000;                               // 0.1.0 = X*10000 + Y*1000 + Z*10
+        i.version = 1010;                               // 0.1.1 = X*10000 + Y*1000 + Z*10
         i.numInputs = 0;
         i.numOutputs = 2;
         i.tailSamples = 705600;

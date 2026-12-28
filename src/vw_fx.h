@@ -1,6 +1,7 @@
 // Vowelz bus: filter -> ghost (frequency shift and blur) -> old machine -> echo -> room -> width -> volume.
 // SPDX-License-Identifier: MIT
 #pragma once
+#include "gc_memory.h"
 #include "vw_dsp.h"
 
 namespace vw {
@@ -42,9 +43,10 @@ struct Hilbert {
 };
 
 struct Line {
-    std::vector<float> d; int w = 0, mask = 0;
+    gc::Twin<float> d; int w = 0, mask = 0;      // two copies: a preset pick swaps them, it wipes nothing
     void make(int n) { int s = 1; while (s < n) s <<= 1; d.assign(size_t(s), 0.0f); mask = s - 1; w = 0; }
-    void clear() { std::fill(d.begin(), d.end(), 0.0f); w = 0; }
+    void clear() { d.clear(); w = 0; }
+    void tend(int n) { d.tend(n); }                  // once a block, before any write
     inline void put(float x) { d[size_t(w)] = x; w = (w + 1) & mask; }
     inline float tap(int n) const { return d[size_t((w - n) & mask)]; }
     inline float at(float n) const { const int i = int(n); const float f = n - float(i); const float a = tap(i), b = tap(i + 1); return a + (b - a) * f; }
@@ -79,6 +81,12 @@ public:
 
     // n <= 32
     void process(const FxSet& s, float* l, float* r, int n) {
+        for (auto& x : room) x.tend(n);
+        for (auto& x : diff) x.tend(n);
+        for (auto& x : blur) x.tend(n);
+        pre.tend(n);
+        for (auto& x : echo) x.tend(n);
+        for (auto& x : wob) x.tend(n);
         if (snap) { cur = s; snap = false; }
         const float a = std::min(1.0f, float(n) / (0.02f * sr));
         auto go = [a](float& c, float t) { c += (t - c) * a; };
