@@ -1,8 +1,8 @@
-# GreasyCratez Vowelz 0.1.1
+# GreasyCratez Vowelz 0.1.2
 
 ![Vowelz](docs/screenshots/vowelz.png)
 
-Standalone instrument • own skin • version 0.1.1
+Standalone instrument • own skin • version 0.1.2
 
 **Tested on an MPC Key 61.**
 
@@ -50,6 +50,7 @@ The plugins are free. [Leave a tip](https://ko-fi.com/greazy).
 
 ## Changes
 
+- 0.1.2: factory preset volumes evened out, so this plugin matches the other GreasyCratez instruments. Saved projects keep their volume. Tested on the MPC Key 61 (MPC OS 3.11.0.12).
 - 0.1.1: switching presets quickly is much lighter on the MPC. A pick no longer clears the long sound memories in one go, and only the knobs that changed are sent to the screen, once you stop on a preset. The sound, the parameters and the presets are the same.
 - 0.1.0: first public release.
 

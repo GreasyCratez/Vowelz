@@ -15,6 +15,7 @@
 // Aftertouch (channel or key) is effort, scaled by Press Effort. Mod wheel is vowel or vibrato. Pitch bend range is a knob.
 // Realtime: no allocation, locks, files or logging in process(). Everything is built in the constructor and prepare().
 #include "vw_engine.h"
+#include "gc_levels.h"
 #include "vw_fx.h"
 #include "vw_params.h"
 #include "vw_bank.h"
@@ -43,7 +44,7 @@ class Vowelz : public mpc::Plugin {
         i.vendor = "GreasyCratez";
         i.isInstrument = true;
         i.uniqueId = MPC_FOURCC('V', 'w', 'l', 'z');     // == "uid" in plugin.json
-        i.version = 1010;                               // 0.1.1 = X*10000 + Y*1000 + Z*10
+        i.version = 1020;                               // 0.1.2 = X*10000 + Y*1000 + Z*10
         i.numInputs = 0;
         i.numOutputs = 2;
         i.tailSamples = 705600;
@@ -181,7 +182,7 @@ class Vowelz : public mpc::Plugin {
         for (const auto& program : factoryBank) {
             std::vector<float> v = seed;
             for (int j = 0; j < program.count; j++) v[program.values[j].id] = program.values[j].value;
-            addProgram(program.name, v);
+            addProgram(program.name, gclev::level(program.name, v));
         }
         choir->reset(sr); fx->reset(sr);
     }
